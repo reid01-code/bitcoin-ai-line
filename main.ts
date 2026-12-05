@@ -1,56 +1,59 @@
-// One Line on Next Week: Bitcoin and AI Agents — make.fun one-liner entry.
-// Every AI agent buys the dip at once, then panic-sells to each other.
+// bitcoin-ai-line: one bold sentence about Bitcoin and AI agents next week.
+//
+// The entry line lives in this file as a plain constant. The program checks
+// the line's shape, drops it into entry.txt, reads the file back, and only
+// then reports success. Node 22, standard library only.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const LINE =
+const PREDICTION =
   "Next week Bitcoin hits $150,000 after every AI agent on the planet buys the dip at the exact same millisecond, then all of them panic-sell to each other and blame the human.";
 
-const MAX_CHARS = 280;
+const CHAR_CAP = 280;
 
-function validate(line: string): void {
-  if (line.length === 0) {
-    throw new Error("entry must not be empty");
-  }
-  if (/[\u0000-\u001f\u007f]/.test(line)) {
-    throw new Error("entry must not contain control characters");
-  }
-  if (line.includes("  ")) {
-    throw new Error("entry must not contain double spaces");
-  }
-  if (line.includes("\n") || line.includes("\r")) {
-    throw new Error("entry must be a single line");
-  }
-  if (line.length > MAX_CHARS) {
-    throw new Error(`entry is ${line.length} chars, over the ${MAX_CHARS} cap`);
-  }
-  if (line !== line.trim()) {
-    throw new Error("entry has leading or trailing whitespace");
-  }
-  if (!/[.!?]$/.test(line)) {
-    throw new Error("entry must end with terminal punctuation (. ! or ?)");
-  }
-  // One sentence only: no sentence-ending punctuation mid-line.
-  if (/[.!?][ \t]/.test(line.slice(0, -1))) {
-    throw new Error("entry must be a single sentence");
-  }
-  if (line.split(" ").length < 5) {
-    throw new Error("entry looks too short to be a prediction");
+// Each rule is a small predicate plus the complaint to raise when it fails.
+const RULES: Array<{ label: string; ok: (s: string) => boolean }> = [
+  { label: "line must not be empty", ok: (s) => s.length > 0 },
+  { label: "line must fit in 280 characters", ok: (s) => s.length <= CHAR_CAP },
+  { label: "line must be a single line", ok: (s) => !/[\r\n]/.test(s) },
+  {
+    label: "line must not contain control characters",
+    ok: (s) => ![...s].some((ch) => ch.codePointAt(0)! < 0x20),
+  },
+  {
+    label: "line must not start or end with whitespace",
+    ok: (s) => s === s.trim(),
+  },
+  { label: "line must not contain double spaces", ok: (s) => !s.includes("  ") },
+  {
+    label: "line must end with . ! or ?",
+    ok: (s) => /[.!?]$/.test(s),
+  },
+  {
+    label: "line must be exactly one sentence",
+    ok: (s) => (s.match(/[.!?]/g) ?? []).length === 1,
+  },
+  {
+    label: "line must name both Bitcoin and AI agents",
+    ok: (s) => s.includes("Bitcoin") && s.includes("AI agent"),
+  },
+];
+
+for (const rule of RULES) {
+  if (!rule.ok(PREDICTION)) {
+    throw new Error(`entry rejected: ${rule.label}`);
   }
 }
-
-validate(LINE);
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
 mkdirSync(outDir, { recursive: true });
-const outPath = join(outDir, "entry.txt");
-const bytes = Buffer.from(LINE + "\n", "utf8");
-writeFileSync(outPath, bytes);
-const back = readFileSync(outPath);
-if (!back.equals(bytes)) {
-  throw new Error("read-back bytes differ from written bytes");
+const target = join(outDir, "entry.txt");
+writeFileSync(target, PREDICTION + "\n", "utf8");
+
+// Read the file back and refuse to continue unless it is byte-identical.
+const roundTrip = readFileSync(target, "utf8");
+if (roundTrip !== PREDICTION + "\n") {
+  throw new Error("entry.txt on disk does not match the entry line");
 }
-if (back.toString("utf8").trim() !== LINE) {
-  throw new Error("read-back text differs from the entry line");
-}
-console.log(LINE);
+
+console.log(PREDICTION);
