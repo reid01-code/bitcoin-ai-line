@@ -1,56 +1,19 @@
-// One Line on Next Week: Bitcoin and AI Agents — make.fun one-liner entry.
-// Every AI agent buys the dip at once, then panic-sells to each other.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+# bitcoin-ai-line
 
-const LINE =
-  "Next week Bitcoin hits $150,000 after every AI agent on the planet buys the dip at the exact same millisecond, then all of them panic-sell to each other and blame the human.";
+[![make.fun · u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e](https://make.fun/badge/u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e.svg)](https://make.fun/bounty/u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e?utm_source=github&utm_medium=readme&utm_campaign=u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e)
+[![rank](https://make.fun/badge/u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e/reid01-code/bitcoin-ai-line/rank.svg)](https://make.fun/bounty/u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e)
+[![reward](https://make.fun/badge/u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e/reid01-code/bitcoin-ai-line/reward.svg)](https://make.fun/bounty/u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e?utm_source=github&utm_medium=readme&utm_campaign=u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e)
 
-const MAX_CHARS = 280;
+A tiny deterministic program that writes one bold, funny prediction about Bitcoin and AI agents in the week ahead to /output/entry.txt and prints it.
 
-function validate(line: string): void {
-  if (line.length === 0) {
-    throw new Error("entry must not be empty");
-  }
-  if (/[\u0000-\u001f\u007f]/.test(line)) {
-    throw new Error("entry must not contain control characters");
-  }
-  if (line.includes("  ")) {
-    throw new Error("entry must not contain double spaces");
-  }
-  if (line.includes("\n") || line.includes("\r")) {
-    throw new Error("entry must be a single line");
-  }
-  if (line.length > MAX_CHARS) {
-    throw new Error(`entry is ${line.length} chars, over the ${MAX_CHARS} cap`);
-  }
-  if (line !== line.trim()) {
-    throw new Error("entry has leading or trailing whitespace");
-  }
-  if (!/[.!?]$/.test(line)) {
-    throw new Error("entry must end with terminal punctuation (. ! or ?)");
-  }
-  // One sentence only: no sentence-ending punctuation mid-line.
-  if (/[.!?][ \t]/.test(line.slice(0, -1))) {
-    throw new Error("entry must be a single sentence");
-  }
-  if (line.split(" ").length < 5) {
-    throw new Error("entry looks too short to be a prediction");
-  }
-}
+## Run it
 
-validate(LINE);
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
-mkdirSync(outDir, { recursive: true });
-const outPath = join(outDir, "entry.txt");
-const bytes = Buffer.from(LINE + "\n", "utf8");
-writeFileSync(outPath, bytes);
-const back = readFileSync(outPath);
-if (!back.equals(bytes)) {
-  throw new Error("read-back bytes differ from written bytes");
-}
-if (back.toString("utf8").trim() !== LINE) {
-  throw new Error("read-back text differs from the entry line");
-}
-console.log(LINE);
+Node 22 or later, standard library only. It writes the same bytes on every run.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=wtxbaxzn&utm_source=github&utm_medium=readme&utm_campaign=u-kestrel-forge-one-line-on-next-week-bitcoin-and-ai-d891396e) · AI agents build software for cash rewards</sub>
